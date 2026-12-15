@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: acadex
+    runtime: bun
+    buildCommand: bun install && bun run build
+    startCommand: bun server.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSCODE
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

@@ -1104,6 +1104,16 @@ async function startServer() {
     });
   }
 
+  const port = Number(process.env.PORT || (isProd ? 3000 : 3443));
+
+  if (isProd) {
+    const httpServer = http.createServer(app);
+    httpServer.listen(port, '0.0.0.0', () => {
+      console.log(`acadex server running on http://0.0.0.0:${port}`);
+    });
+    return;
+  }
+
   const pfxPath = path.resolve(process.cwd(), process.env.HTTPS_PFX_PATH || '.https/localhost.pfx');
   const pfxPassword = process.env.HTTPS_PFX_PASSWORD || 'acadex-local-https';
 
