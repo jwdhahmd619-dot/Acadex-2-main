@@ -1,0 +1,9 @@
+.https/
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
+.data/
+node_modules/
+dist/

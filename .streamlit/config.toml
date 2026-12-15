@@ -1,0 +1,27 @@
+[theme]
+base = "dark"
+primaryColor = "#8B5CF6"
+backgroundColor = "#24233A"
+secondaryBackgroundColor = "#302D48"
+textColor = "#ECEAFF"
+linkColor = "#22D3EE"
+borderColor = "#554C78"
+codeTextColor = "#F3EEFF"
+codeBackgroundColor = "#302D48"
+baseRadius = "large"
+buttonRadius = "full"
+showWidgetBorder = true
+showSidebarBorder = true
+paddingTop = "1rem"
+paddingBottom = "1.5rem"
+
+[theme.sidebar]
+backgroundColor = "#292742"
+secondaryBackgroundColor = "#342F50"
+textColor = "#ECEAFF"
+linkColor = "#22D3EE"
+borderColor = "#554C78"
+primaryColor = "#8B5CF6"
+
+[server]
+headless = true
