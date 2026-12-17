@@ -129,7 +129,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,237,0.38),rgba(37,47,78,0.78))]" />
 
       {/* Top Header with Official Acadex Logo */}
-      <header className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-8 pt-4 sm:pt-6 pb-2 flex items-center justify-between">
+      <header className="relative z-10 w-full max-w-6xl mx-auto px-3 sm:px-8 pt-3 sm:pt-6 pb-2 flex items-center justify-between">
         <div className="flex items-center gap-3 shrink-0">
           {!logoFailed ? (
             <div className="w-10 h-10 rounded-xl overflow-hidden shadow-md shrink-0 ring-1 ring-blue-300/35">
@@ -146,7 +146,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
               A
             </div>
           )}
-          <span className="text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0">
+          <span className="text-lg sm:text-xl font-bold tracking-tight text-white whitespace-nowrap shrink-0">
             <span className="text-[#60A5FA]">Aca</span>dex
           </span>
         </div>
@@ -154,8 +154,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
       </header>
 
       {/* Main Centered Frosted-Glass Login Card */}
-      <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-8 py-3 sm:py-6 flex items-center justify-center">
-        <div className="w-full max-w-md rounded-[26px] sm:rounded-3xl backdrop-blur-2xl bg-[#303245]/82 border border-violet-300/25 p-5 sm:p-9 shadow-[0_24px_60px_-14px_rgba(24,18,53,0.75)] space-y-5 sm:space-y-6">
+      <main className="acadex-auth-main relative z-10 flex-1 w-full max-w-6xl mx-auto px-2.5 sm:px-8 py-2 sm:py-6 flex items-center justify-center">
+        <div className="w-full max-w-md rounded-[22px] sm:rounded-3xl backdrop-blur-2xl bg-[#303245]/82 border border-violet-300/25 p-4 sm:p-9 shadow-[0_24px_60px_-14px_rgba(24,18,53,0.75)] space-y-4 sm:space-y-6">
           <div className="space-y-1.5 text-right">
             <h1 className="text-xl sm:text-3xl font-bold text-white tracking-tight font-arabic-alt">
               {authMode === 'login' ? 'تسجيل الدخول' : 'استعادة كلمة المرور'}
@@ -254,7 +254,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
 
               <div className="pt-3 border-t border-blue-300/15 space-y-2.5">
                 <p className="text-[11px] text-blue-200/75 text-center">حسابات التجربة السريعة</p>
-                <div className="grid grid-cols-1 xs:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => {

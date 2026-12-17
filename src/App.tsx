@@ -737,7 +737,7 @@ export default function App() {
       <div aria-hidden="true" className="acadex-orb acadex-orb-delayed pointer-events-none absolute -left-24 bottom-32 -z-10 h-80 w-80 rounded-full bg-cyan-300/20 blur-3xl dark:bg-cyan-500/10" />
       {/* Floating Glassmorphism Top Navigation Bar */}
       <header
-        className={`sticky top-3 z-30 mx-auto mt-3 w-[calc(100%-1.5rem)] max-w-5xl px-3 py-2 sm:px-4 rounded-[22px] border border-white/20 bg-[#242B46]/78 backdrop-blur-2xl saturate-150 shadow-[0_18px_45px_-18px_rgba(76,29,149,0.48),inset_0_1px_0_rgba(255,255,255,0.18)] flex flex-wrap items-center justify-between gap-x-3 gap-y-2 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`acadex-top-nav sticky top-2 z-30 mx-auto mt-2 w-[calc(100%-1rem)] max-w-5xl px-2.5 py-2 sm:top-3 sm:mt-3 sm:w-[calc(100%-1.5rem)] sm:px-4 rounded-[22px] border border-white/20 bg-[#242B46]/78 backdrop-blur-2xl saturate-150 shadow-[0_18px_45px_-18px_rgba(76,29,149,0.48),inset_0_1px_0_rgba(255,255,255,0.18)] flex flex-wrap items-center justify-between gap-x-2 gap-y-2 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isScrolled ? '-translate-y-20 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
         }`}
       >
@@ -818,7 +818,7 @@ export default function App() {
       </header>
 
       {/* Main Content Container */}
-      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-6 lg:px-8 py-3 sm:py-6">
         <div key={activeTab} className="acadex-page-enter">
         {activeTab === 'hub' && (
           <OverviewHub

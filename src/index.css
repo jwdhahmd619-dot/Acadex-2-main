@@ -627,6 +627,8 @@ main {
 @media (max-width: 639px) {
   html {
     -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
@@ -651,6 +653,22 @@ main {
 
   .acadex-app-shell {
     padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    min-height: 100dvh;
+  }
+
+  .acadex-auth-screen {
+    min-height: 100dvh;
+    height: 100dvh;
+  }
+
+  .acadex-auth-main {
+    align-items: center;
+    overflow-y: auto;
+  }
+
+  .acadex-auth-main .rounded-full,
+  .acadex-auth-main .rounded-2xl {
+    scroll-margin-block: 1rem;
   }
 
   main article.rounded-3xl:hover,
@@ -675,6 +693,39 @@ main {
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .acadex-top-nav {
+    margin-inline: auto;
+  }
+
+  main {
+    width: 100%;
+  }
+
+  main [class*="rounded-[30px]"],
+  main [class*="rounded-[32px]"],
+  main [class*="rounded-[28px]"] {
+    border-radius: 20px;
+  }
+
+  main section[class*="p-6"],
+  main section[class*="p-8"],
+  main section[class*="p-5"] {
+    padding: 1rem;
+  }
+
+  main [class*="grid-cols-7"],
+  main [class*="grid-cols-4"],
+  main [class*="grid-cols-3"],
+  main [class*="grid-cols-2"] {
+    gap: 0.5rem;
+  }
+
+  main table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
   }
 
   .acadex-mobile-nav [aria-label] {
