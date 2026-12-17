@@ -301,20 +301,40 @@ export default function App() {
       });
 
       if (!res.ok || !res.body) {
-        const synced = await fetchState(user, selectedGov);
-        if (!synced) {
-          setAppState((prev) => {
-            if (!prev || prev.chatMessages.length === 0) return prev;
-            const updated = [...prev.chatMessages];
-            const last = updated[updated.length - 1];
-            if (last && last.role === 'assistant' && !last.content) {
-              updated[updated.length - 1] = {
-                ...last,
-                content: 'تعذر الحصول على رد من الخادم. يرجى المحاولة مرة أخرى.',
-              };
-            }
-            return { ...prev, chatMessages: updated };
-          });
+        const fallbackRes = await authenticatedFetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            gov: selectedGov,
+            studyMode,
+            prefsText,
+            message: text,
+            attachments,
+          }),
+        });
+        if (fallbackRes.ok) {
+          const fallbackData = await fallbackRes.json();
+          if (Array.isArray(fallbackData.chatMessages)) {
+            setAppState((prev) =>
+              prev ? { ...prev, chatMessages: fallbackData.chatMessages } : prev,
+            );
+          }
+        } else {
+          const synced = await fetchState(user, selectedGov);
+          if (!synced) {
+            setAppState((prev) => {
+              if (!prev || prev.chatMessages.length === 0) return prev;
+              const updated = [...prev.chatMessages];
+              const last = updated[updated.length - 1];
+              if (last && last.role === 'assistant' && !last.content) {
+                updated[updated.length - 1] = {
+                  ...last,
+                  content: 'تعذر الوصول إلى المساعد الذكي حالياً. يرجى المحاولة مرة أخرى.',
+                };
+              }
+              return { ...prev, chatMessages: updated };
+            });
+          }
         }
         return;
       }
