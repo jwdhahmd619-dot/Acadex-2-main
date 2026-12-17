@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { randomUUID } from 'node:crypto';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
@@ -47,6 +47,50 @@ interface AuthenticatedRequest extends express.Request {
 
 const authSessions = new Map<string, AuthSession>();
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+const SESSION_SECRET = process.env.AUTH_SESSION_SECRET?.trim() ||
+  process.env.ADMIN_PASSCODE?.trim() ||
+  'acadex-local-session-secret';
+
+function createAuthToken(session: AuthSession): string {
+  const payload = Buffer.from(JSON.stringify({
+    username: session.username,
+    role: session.role,
+    studentCode: session.studentCode,
+    expiresAt: session.expiresAt,
+  }), 'utf8').toString('base64url');
+  const signature = createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  return `${payload}.${signature}`;
+}
+
+function verifyAuthToken(token: string): AuthSession | null {
+  const separator = token.lastIndexOf('.');
+  if (separator <= 0) return null;
+  const payload = token.slice(0, separator);
+  const signature = token.slice(separator + 1);
+  const expected = createHmac('sha256', SESSION_SECRET).update(payload).digest();
+  let actual: Buffer;
+  try {
+    actual = Buffer.from(signature, 'base64url');
+  } catch {
+    return null;
+  }
+  if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
+
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as AuthSession;
+    if (
+      typeof parsed.username !== 'string' ||
+      (parsed.role !== 'admin' && parsed.role !== 'student') ||
+      typeof parsed.expiresAt !== 'number' ||
+      parsed.expiresAt <= Date.now()
+    ) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const MAX_LOGIN_ATTEMPTS = 20;
@@ -69,7 +113,7 @@ function getAuthenticatedRequest(req: express.Request): AuthenticatedRequest {
 
 function requireAuth(req: express.Request, res: express.Response, next: express.NextFunction): void {
   const token = String(req.header('x-acadex-token') || '').trim();
-  const session = authSessions.get(token);
+  const session = verifyAuthToken(token) || authSessions.get(token);
   if (!session || session.expiresAt <= Date.now()) {
     if (session) authSessions.delete(token);
     res.status(401).json({ ok: false, error: 'يرجى تسجيل الدخول مرة أخرى.' });
@@ -127,13 +171,15 @@ app.post('/api/auth/login', (req, res) => {
   }
 
   loginAttempts.delete(req.ip || 'local');
-  const token = randomUUID();
-  authSessions.set(token, {
+  const expiresAt = Date.now() + SESSION_TTL_MS;
+  const session: AuthSession = {
     username: matchedUser.username,
     role: matchedUser.role,
     studentCode: matchedUser.student_code,
-    expiresAt: Date.now() + SESSION_TTL_MS,
-  });
+    expiresAt,
+  };
+  const token = createAuthToken(session);
+  authSessions.set(token, session);
 
   res.json({
     ok: true,
