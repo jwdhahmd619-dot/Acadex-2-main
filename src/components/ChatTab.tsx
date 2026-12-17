@@ -238,7 +238,7 @@ export const ChatTab: React.FC<ChatTabProps> = ({
           <div className="acadex-chat-grid absolute inset-0 opacity-40" />
         </div>
         {/* Scrollable Messages Viewport (div:nth-of-type(2) > div:nth-of-type(1)) */}
-        <div className="relative p-4 sm:p-6 space-y-5 min-h-[360px] max-h-[58vh] sm:max-h-[540px] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden bg-[radial-gradient(ellipse_at_top_right,rgba(139,92,246,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(34,211,238,0.08),transparent_55%)]">
+        <div className="acadex-chat-messages relative flex-1 p-3 sm:p-6 space-y-5 min-h-0 max-h-[58vh] sm:max-h-[540px] overflow-y-auto overscroll-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden bg-[radial-gradient(ellipse_at_top_right,rgba(139,92,246,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(34,211,238,0.08),transparent_55%)]">
           {messages.map((msg, idx) => {
             const isUser = msg.role === 'user';
             const logsOpen = !!openLogs[idx];
@@ -435,7 +435,7 @@ export const ChatTab: React.FC<ChatTabProps> = ({
               ))}
             </div>
           )}
-          <div className="flex items-center gap-2 rounded-full border border-blue-300/80 dark:border-blue-300/25 bg-[#F5F9FF] dark:bg-[#0B2568] px-2.5 py-1.5 shadow-xs focus-within:border-[#2B82FF] dark:focus-within:border-[#60A5FA] focus-within:ring-2 focus-within:ring-blue-500/20 transition-all">
+          <div className="acadex-chat-composer flex items-center gap-2 rounded-[22px] border border-blue-300/80 dark:border-blue-300/25 bg-[#F5F9FF] dark:bg-[#0B2568] px-2.5 py-1.5 shadow-xs focus-within:border-[#2B82FF] dark:focus-within:border-[#60A5FA] focus-within:ring-2 focus-within:ring-blue-500/20 transition-all">
             <input
               ref={fileInputRef}
               type="file"
@@ -464,7 +464,7 @@ export const ChatTab: React.FC<ChatTabProps> = ({
               disabled={sending || attachments.length >= 3}
               aria-label="إرفاق ملف"
               title="إرفاق ملف"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-700 hover:bg-violet-200 disabled:opacity-40 dark:bg-violet-400/15 dark:text-violet-200"
+              className="acadex-attach-button flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-700 hover:bg-violet-200 disabled:opacity-40 dark:bg-violet-400/15 dark:text-violet-200"
             >
               <Paperclip className="h-4 w-4" />
             </button>
@@ -474,7 +474,7 @@ export const ChatTab: React.FC<ChatTabProps> = ({
               disabled={sending || attachments.length >= 3}
               aria-label="التقاط صورة بالكاميرا"
               title="التقاط صورة بالكاميرا"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cyan-100 text-cyan-700 hover:bg-cyan-200 disabled:opacity-40 dark:bg-cyan-400/15 dark:text-cyan-200"
+              className="acadex-camera-button flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cyan-100 text-cyan-700 hover:bg-cyan-200 disabled:opacity-40 dark:bg-cyan-400/15 dark:text-cyan-200"
             >
               <Camera className="h-4 w-4" />
             </button>
@@ -484,7 +484,7 @@ export const ChatTab: React.FC<ChatTabProps> = ({
               disabled={sending}
               aria-label={isListening ? 'إيقاف التسجيل الصوتي' : 'التحدث إلى Acadex'}
               title={isListening ? 'إيقاف التسجيل' : 'التحدث إلى Acadex'}
-              className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all ${
+              className={`acadex-mic-button relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all ${
                 isListening
                   ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/30'
                   : 'bg-violet-100 text-violet-700 hover:bg-violet-200 dark:bg-violet-400/15 dark:text-violet-200'
@@ -495,14 +495,22 @@ export const ChatTab: React.FC<ChatTabProps> = ({
                 <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full border border-rose-300" />
               )}
             </button>
-            <input
-              type="text"
+            <textarea
+              rows={1}
               dir="auto"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                  event.preventDefault();
+                  if (!sending && (input.trim() || attachments.length > 0)) {
+                    event.currentTarget.form?.requestSubmit();
+                  }
+                }
+              }}
               placeholder="اكتب بأي لغة أو لهجة… Acadex بفهم عليك"
               disabled={sending}
-              className="flex-1 min-h-[44px] px-3 py-1.5 bg-transparent text-sm text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-violet-200/60 focus:outline-none"
+              className="acadex-chat-input flex-1 min-h-[44px] max-h-24 resize-none overflow-y-auto px-3 py-2.5 bg-transparent text-sm leading-5 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-violet-200/60 focus:outline-none"
             />
             <button
               type="submit"

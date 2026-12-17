@@ -731,6 +731,46 @@ main {
   .acadex-mobile-nav [aria-label] {
     min-width: 0;
   }
+
+  .acadex-chat-shell {
+    height: calc(100dvh - 205px);
+    min-height: 390px;
+    max-height: 720px;
+  }
+
+  .acadex-chat-messages {
+    max-height: none;
+    min-height: 0;
+  }
+
+  .acadex-chat-composer {
+    display: grid;
+    grid-template-columns: 40px 40px 40px minmax(72px, 1fr);
+    grid-template-rows: auto auto;
+    gap: 0.35rem;
+  }
+
+  .acadex-chat-composer .acadex-chat-input {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .acadex-chat-composer button {
+    grid-row: 2;
+  }
+
+  .acadex-chat-composer .acadex-attach-button,
+  .acadex-chat-composer .acadex-camera-button,
+  .acadex-chat-composer .acadex-mic-button {
+    width: 40px;
+  }
+
+  .acadex-chat-composer button[type="submit"] {
+    justify-self: end;
+    min-width: 86px;
+  }
 }
 
 @media (min-width: 640px) and (max-width: 1023px) {
