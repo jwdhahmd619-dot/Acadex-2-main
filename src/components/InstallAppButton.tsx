@@ -9,7 +9,9 @@ interface BeforeInstallPromptEvent extends Event {
 export const InstallAppButton: React.FC = () => {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isIos, setIsIos] = useState(false);
+  const [isIosSafari, setIsIosSafari] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const standalone = window.matchMedia('(display-mode: standalone)').matches ||
@@ -17,6 +19,10 @@ export const InstallAppButton: React.FC = () => {
     const iosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     setIsIos(iosDevice && !standalone);
+    const ua = navigator.userAgent;
+    const safari = /Safari/.test(ua) &&
+      !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/.test(ua);
+    setIsIosSafari(safari);
 
     const handleInstallPrompt = (event: Event) => {
       event.preventDefault();
@@ -49,6 +55,24 @@ export const InstallAppButton: React.FC = () => {
     }
   };
 
+  const shareOrCopyLink = async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: 'Acadex',
+          text: 'افتح Acadex وأضفه إلى شاشتك الرئيسية',
+          url: window.location.origin,
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(window.location.origin);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Ignore cancellation from the native share sheet.
+    }
+  };
+
   return (
     <>
       <button
@@ -78,7 +102,9 @@ export const InstallAppButton: React.FC = () => {
                 <h2 id="install-acadex-title" className="text-lg font-bold">أضف Acadex إلى هاتفك</h2>
                 <p className="mt-1 text-xs leading-6 text-violet-100/80">
                   {isIos
-                    ? 'من Safari، اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية» لتفتح Acadex كتطبيق.'
+                        ? isIosSafari
+                          ? 'افتح Acadex من Safari، ثم اضغط مشاركة ← إضافة إلى الشاشة الرئيسية.'
+                          : 'افتح هذا الرابط في Safari، ثم اضغط مشاركة ← إضافة إلى الشاشة الرئيسية.'
                     : 'من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». '}
                 </p>
               </div>
@@ -92,10 +118,26 @@ export const InstallAppButton: React.FC = () => {
               </button>
             </div>
             {isIos && (
-              <div className="mt-4 flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-cyan-100">
-                <Share2 className="h-4 w-4 shrink-0" />
-                <span>مشاركة ← إضافة إلى الشاشة الرئيسية</span>
-              </div>
+              <>
+                <div className="mt-4 space-y-2">
+                  <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-cyan-100">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-cyan-400/15">1</span>
+                    <span>افتح قائمة المشاركة في Safari.</span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-cyan-100">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-cyan-400/15">2</span>
+                    <span>اختر «إضافة إلى الشاشة الرئيسية».</span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void shareOrCopyLink()}
+                  className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-600 text-sm font-bold text-white"
+                >
+                  <Share2 className="h-4 w-4" />
+                  <span>{copied ? 'تم نسخ رابط Acadex' : 'مشاركة الرابط وفتحه في Safari'}</span>
+                </button>
+              </>
             )}
           </section>
         </div>
