@@ -48,8 +48,8 @@ interface AuthenticatedRequest extends express.Request {
 const authSessions = new Map<string, AuthSession>();
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
-const LOGIN_WINDOW_MS = 10 * 60 * 1000;
-const MAX_LOGIN_ATTEMPTS = 5;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const MAX_LOGIN_ATTEMPTS = 20;
 
 function isLoginRateLimited(req: express.Request): boolean {
   const key = req.ip || 'local';
@@ -104,7 +104,7 @@ app.post('/api/auth/login', (req, res) => {
   if (isLoginRateLimited(req)) {
     res.status(429).json({
       ok: false,
-      error: 'تم تجاوز محاولات الدخول. حاول مرة أخرى بعد عشر دقائق.',
+      error: 'تم تجاوز محاولات الدخول. حاول مرة أخرى بعد ربع ساعة.',
     });
     return;
   }
@@ -126,6 +126,7 @@ app.post('/api/auth/login', (req, res) => {
     return;
   }
 
+  loginAttempts.delete(req.ip || 'local');
   const token = randomUUID();
   authSessions.set(token, {
     username: matchedUser.username,

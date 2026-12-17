@@ -187,10 +187,8 @@ function createInitialStudents(): Student[] {
 }
 
 function createInitialUsers(): Map<string, UserAccount> {
-  const isProduction = process.env.NODE_ENV === 'production';
   const adminUsername = (process.env.ADMIN_USERNAME || 'admin').trim();
-  const adminPass = process.env.ADMIN_PASSCODE?.trim() ||
-    (isProduction ? 'acadex-admin' : 'acadex-admin');
+  const adminPass = process.env.ADMIN_PASSCODE?.trim() || 'acadex-admin';
 
   const users = new Map<string, UserAccount>();
   users.set(adminUsername, {
@@ -199,15 +197,13 @@ function createInitialUsers(): Map<string, UserAccount> {
     role: 'admin',
     email: 'admin@acadex.local',
   });
-  if (!isProduction || process.env.DEMO_STUDENT_ENABLED === 'true') {
-    users.set('student', {
-      username: 'student',
-      password: '1234',
-      role: 'student',
-      email: 'student@acadex.local',
-      student_code: 'STU-101',
-    });
-  }
+  users.set('student', {
+    username: 'student',
+    password: '1234',
+    role: 'student',
+    email: 'student@acadex.local',
+    student_code: 'STU-101',
+  });
   return users;
 }
 
