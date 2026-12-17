@@ -4,16 +4,18 @@ import {
   CalendarDays,
   ClipboardList,
   Headphones,
+  Home,
   LogOut,
   MessageSquare,
   Search,
   Settings,
   Timer,
-  User,
   UserRound,
+  UsersRound,
   Zap,
 } from 'lucide-react';
 import type { AppStatePayload, MenuLabels, UserSession } from './types';
+import { apiUrl, mobileApiConfigurationError } from './api';
 import { AuthScreen } from './components/AuthScreen';
 import { OverviewHub } from './components/OverviewHub';
 import type { AppTabId } from './components/OverviewHub';
@@ -28,6 +30,7 @@ import { GlobalCommandPalette } from './components/GlobalCommandPalette';
 import { ProfileHub } from './components/ProfileHub';
 import { SupportHub } from './components/SupportHub';
 import { CalendarHub } from './components/CalendarHub';
+import { InstallAppButton } from './components/InstallAppButton';
 
 const SESSION_STORAGE_KEY = 'acadex_user_session_v1';
 
@@ -56,7 +59,8 @@ function authenticatedFetch(input: RequestInfo | URL, init?: RequestInit): Promi
   if (session?.token) {
     headers.set('x-acadex-token', session.token);
   }
-  return fetch(input, { ...init, headers });
+  const requestUrl = typeof input === 'string' ? apiUrl(input) : input;
+  return fetch(requestUrl, { ...init, headers });
 }
 
 function readStoredSession(): UserSession | null {
@@ -167,8 +171,12 @@ export default function App() {
       }
       setLoadError('تعذر تحميل بيانات الأكاديمية من الخادم.');
       return false;
-    } catch {
-      setLoadError('تعذر الاتصال بالخادم حالياً.');
+    } catch (error) {
+      setLoadError(
+        error instanceof Error && error.message === mobileApiConfigurationError
+          ? error.message
+          : 'تعذر الاتصال بالخادم حالياً.',
+      );
       return false;
     }
   }, []);
@@ -709,17 +717,21 @@ export default function App() {
       label: isAdmin ? 'الموافقات' : 'دوراتي',
       icon: <ClipboardList className="w-4 h-4" />,
     },
-    { id: 'hub', label: 'حسابي', icon: <User className="w-4 h-4" /> },
+    ...(isAdmin ? [{ id: 'students' as AppTabId, label: 'الطلاب', icon: <UsersRound className="w-4 h-4" /> }] : []),
+    { id: 'hub', label: 'الرئيسية', icon: <Home className="w-4 h-4" /> },
     { id: 'profile', label: 'ملفي', icon: <UserRound className="w-4 h-4" /> },
     { id: 'support', label: 'الدعم', icon: <Headphones className="w-4 h-4" /> },
   ];
 
-  const mobileDockItems = isAdmin
-    ? dockItems.filter((item) => ['courses', 'chat', 'approvals', 'students', 'profile'].includes(item.id))
-    : dockItems.filter((item) => ['courses', 'chat', 'energy', 'calendar', 'profile'].includes(item.id));
+  const mobileDockIds: AppTabId[] = isAdmin
+    ? ['hub', 'courses', 'approvals', 'students', 'profile']
+    : ['hub', 'courses', 'chat', 'calendar', 'profile'];
+  const mobileDockItems = mobileDockIds
+    .map((id) => dockItems.find((item) => item.id === id))
+    .filter((item): item is (typeof dockItems)[number] => item !== undefined);
 
   return (
-    <div className="acadex-app-shell relative isolate min-h-screen flex flex-col overflow-hidden pb-24 sm:pb-20">
+    <div className="acadex-app-shell relative isolate min-h-screen flex flex-col overflow-hidden">
       <div aria-hidden="true" className="acadex-grid pointer-events-none absolute inset-0 -z-10" />
       <div aria-hidden="true" className="acadex-orb pointer-events-none absolute -right-24 top-24 -z-10 h-72 w-72 rounded-full bg-violet-300/25 blur-3xl dark:bg-violet-500/15" />
       <div aria-hidden="true" className="acadex-orb acadex-orb-delayed pointer-events-none absolute -left-24 bottom-32 -z-10 h-80 w-80 rounded-full bg-cyan-300/20 blur-3xl dark:bg-cyan-500/10" />
@@ -788,6 +800,7 @@ export default function App() {
             <span aria-hidden="true" className="acadex-live-dot h-1.5 w-1.5 rounded-full bg-emerald-300" />
             <span>المساعد متصل</span>
           </div>
+          <InstallAppButton />
           <button
             type="button"
             onClick={() => setPreferencesOpen(true)}
@@ -1029,9 +1042,9 @@ export default function App() {
       >
         <div
           className="grid items-center rounded-[24px] border border-white/20 bg-[#292742]/88 p-1.5 shadow-[0_20px_50px_-22px_rgba(30,20,70,0.85)] backdrop-blur-2xl"
-          style={{ gridTemplateColumns: `repeat(${dockItems.length}, minmax(0, 1fr))` }}
+          style={{ gridTemplateColumns: `repeat(${mobileDockItems.length}, minmax(0, 1fr))` }}
         >
-          {dockItems.map((item) => {
+          {mobileDockItems.map((item) => {
             const active =
               activeTab === item.id ||
               (item.id === 'hub' && (activeTab === 'students' || activeTab === 'settings'));

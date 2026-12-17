@@ -14,6 +14,24 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+const MOBILE_APP_ORIGINS = new Set(['capacitor://localhost', 'https://localhost', 'http://localhost']);
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (!origin || !MOBILE_APP_ORIGINS.has(origin)) {
+    next();
+    return;
+  }
+
+  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Acadex-Token');
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(204);
+    return;
+  }
+  next();
+});
 app.use(express.json({ limit: '8mb' }));
 
 interface AuthSession {
@@ -129,6 +147,14 @@ app.post('/api/auth/login', (req, res) => {
 });
 
 app.post('/api/auth/forgot-password', (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    res.status(503).json({
+      ok: false,
+      error: 'استعادة كلمة المرور غير مفعّلة في النسخة المنشورة.',
+    });
+    return;
+  }
+
   const { email } = req.body || {};
   const cleanEmail = String(email || '').trim().toLowerCase();
 
@@ -1102,6 +1128,15 @@ async function startServer() {
     app.get('/{*splat}', (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
+
+    const port = Number(process.env.PORT || 3000);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error('PORT must be a valid TCP port.');
+    }
+    app.listen(port, '0.0.0.0', () => {
+      console.log(`acadex server listening on port ${port}`);
+    });
+    return;
   }
 
   const port = Number(process.env.PORT || (isProd ? 3000 : 3443));
@@ -1148,7 +1183,12 @@ async function startServer() {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+export { app };
+export default app;
+
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  });
+}

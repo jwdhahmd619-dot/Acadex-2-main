@@ -18,11 +18,17 @@
   }
 
   .acadex-app-shell {
+    padding-bottom: 5rem;
     color: #eceaff;
     background:
       radial-gradient(circle at 12% 8%, rgba(139, 92, 246, 0.24), transparent 30%),
       radial-gradient(circle at 88% 18%, rgba(34, 211, 238, 0.13), transparent 28%),
       linear-gradient(145deg, #302d48 0%, #28263e 46%, #203a43 100%);
+  }
+
+  .acadex-auth-screen {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
   .dark .acadex-app-shell {
@@ -640,7 +646,11 @@ main {
   }
 
   .acadex-mobile-nav {
-    padding-bottom: env(safe-area-inset-bottom);
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .acadex-app-shell {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   }
 
   main article.rounded-3xl:hover,

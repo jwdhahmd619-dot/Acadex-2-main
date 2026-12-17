@@ -1,5 +1,7 @@
 .https/
 .env
+.env.mobile
+.env.mobile.local
 .venv/
 __pycache__/
 *.py[cod]

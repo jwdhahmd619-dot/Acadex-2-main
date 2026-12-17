@@ -15,6 +15,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { apiUrl } from '../api';
 import type { Course } from '../types';
 
 interface StudyHubTabProps {
@@ -340,7 +341,7 @@ export const StudyHubTab: React.FC<StudyHubTabProps> = ({ courses }) => {
     setSummarizingAi(true);
     setSummaryFeedback(null);
     try {
-      const res = await fetch('/api/summarize', {
+      const res = await fetch(apiUrl('/api/summarize'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

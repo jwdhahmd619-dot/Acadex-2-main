@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
+import { apiUrl, mobileApiConfigurationError } from '../api';
 import type { UserSession } from '../types';
+import { InstallAppButton } from './InstallAppButton';
 import loginBgImg from '../assets/images/programming_login_bg_1797189375602.jpg';
 
 interface AuthScreenProps {
@@ -25,6 +28,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
 
   const [bgFailed, setBgFailed] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
+  const missingMobileApi = Capacitor.isNativePlatform() &&
+    !(import.meta.env.VITE_API_BASE_URL || '').trim();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,7 +37,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
     setSuccessMsg('');
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch(apiUrl('/api/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ identifier, password }),
@@ -56,7 +61,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
     setSuccessMsg('');
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/forgot-password', {
+      const res = await fetch(apiUrl('/api/auth/forgot-password'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: emailForReset }),
@@ -80,7 +85,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
     setSuccessMsg('');
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/reset-password', {
+      const res = await fetch(apiUrl('/api/auth/reset-password'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -108,7 +113,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
   };
 
   return (
-    <div className="relative min-h-[100dvh] w-full overflow-x-hidden flex flex-col justify-between bg-[#171B2D] text-white">
+    <div className="acadex-auth-screen relative min-h-[100dvh] w-full overflow-x-hidden flex flex-col justify-between bg-[#171B2D] text-white">
       {/* Full-Bleed Programming Workstation Background */}
       {!bgFailed ? (
         <img
@@ -145,6 +150,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
             <span className="text-[#60A5FA]">Aca</span>dex
           </span>
         </div>
+        <InstallAppButton />
       </header>
 
       {/* Main Centered Frosted-Glass Login Card */}
@@ -156,9 +162,14 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
             </h1>
             <p className="text-[11px] sm:text-sm text-blue-100/80 leading-relaxed">
               {authMode === 'login'
-                ? 'أهلاً بعودتك، يرجى تسجيل الدخول إلى حسابك البرمجي'
+                ? 'أهلاً بعودتك، سجّل الدخول لمتابعة رحلتك التعليمية'
                 : 'أدخل بريدك الإلكتروني لاستلام رمز التحقق'}
             </p>
+            {missingMobileApi && (
+              <p role="alert" className="mt-3 rounded-2xl border border-amber-300/30 bg-amber-300/10 px-3 py-2 text-xs leading-5 text-amber-100">
+                {mobileApiConfigurationError}
+              </p>
+            )}
           </div>
 
           {authMode === 'login' ? (
@@ -234,7 +245,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
 
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || missingMobileApi}
                   className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#0891B2] hover:brightness-110 disabled:opacity-50 text-white text-sm font-bold shadow-lg shadow-violet-950/40 transition-all duration-150 cursor-pointer"
                 >
                   {loading ? 'جاري التحقق...' : 'تسجيل الدخول'}
@@ -284,7 +295,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
 
               <button
                 type="button"
-                disabled={loading}
+                disabled={loading || missingMobileApi}
                 onClick={handleSendResetCode}
                 className="w-full min-h-[44px] px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#00C4F0] to-[#0066FF] hover:brightness-110 text-white text-sm font-bold cursor-pointer"
               >
@@ -318,7 +329,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
                   </div>
                   <button
                     type="button"
-                    disabled={loading}
+                    disabled={loading || missingMobileApi}
                     onClick={handleUpdatePassword}
                     className="w-full min-h-[42px] px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold cursor-pointer"
                   >
