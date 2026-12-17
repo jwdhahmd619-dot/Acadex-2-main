@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { store, saveStore, resetStore, getOrCreateUserChat } from './server/store.ts';
 import { approveAndExecuteSafe, createApprovalRequest, generateEnrollmentPdfBuffer } from './server/tools.ts';
 import { runAcadexAgent, runAcadexAgentStream, summarizeSubjectNotes } from './server/agent.ts';
+import { createSupportRequest, listSupportRequests } from './server/firestore.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -276,7 +277,7 @@ if (process.env.NODE_ENV !== 'production') {
 app.use('/api', requireAuth);
 
 // State route
-app.get('/api/state', (req, res) => {
+app.get('/api/state', async (req, res) => {
   const session = getAuthenticatedRequest(req).auth!;
   const username = session.username;
   const role = session.role;
@@ -381,9 +382,14 @@ app.get('/api/state', (req, res) => {
     })
     .sort((a, b) => b.matchScore - a.matchScore)
     .slice(0, 3);
+  const durableSupportRequests = await listSupportRequests();
+  const allSupportRequests = [...durableSupportRequests, ...store.supportRequests].filter(
+    (request, index, requests) =>
+      requests.findIndex((candidate) => candidate.request_id === request.request_id) === index,
+  ).sort((a, b) => b.created_at.localeCompare(a.created_at));
   const visibleSupportRequests = isAdmin
-    ? store.supportRequests
-    : store.supportRequests.filter((request) => request.username === username);
+    ? allSupportRequests
+    : allSupportRequests.filter((request) => request.username === username);
   const visibleCalendarEvents = isAdmin
     ? store.calendarEvents
     : store.calendarEvents.filter((event) => event.username === username);
@@ -419,7 +425,7 @@ app.get('/api/state', (req, res) => {
   });
 });
 
-app.post('/api/support', (req, res) => {
+app.post('/api/support', async (req, res) => {
   const session = getAuthenticatedRequest(req).auth!;
   const subject = String(req.body?.subject || '').trim();
   const message = String(req.body?.message || '').trim();
@@ -438,6 +444,7 @@ app.post('/api/support', (req, res) => {
   };
   store.supportRequests.unshift(request);
   saveStore();
+  await createSupportRequest(request);
   res.status(201).json({ ok: true, request });
 });
 
