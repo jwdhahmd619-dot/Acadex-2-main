@@ -444,8 +444,13 @@ app.post('/api/support', async (req, res) => {
   };
   store.supportRequests.unshift(request);
   saveStore();
-  await createSupportRequest(request);
-  res.status(201).json({ ok: true, request });
+  const persisted = await createSupportRequest(request);
+  res.status(persisted ? 201 : 503).json({
+    ok: persisted,
+    persisted,
+    request,
+    error: persisted ? undefined : 'تعذر حفظ الاستفسار في التخزين الدائم. يرجى المحاولة مرة أخرى.',
+  });
 });
 
 app.post('/api/calendar', (req, res) => {
