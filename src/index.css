@@ -732,3 +732,95 @@ main {
     min-width: 0;
   }
 }
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  body {
+    overscroll-behavior-y: none;
+  }
+
+  #root,
+  .acadex-app-shell,
+  .acadex-auth-screen {
+    min-width: 640px;
+  }
+
+  .acadex-app-shell {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+
+  .acadex-mobile-nav {
+    inset-inline: 18%;
+  }
+
+  main {
+    width: 100%;
+  }
+
+  .acadex-auth-main {
+    max-width: 760px;
+  }
+}
+
+@media (min-width: 1024px) {
+  body {
+    min-width: 1024px;
+  }
+
+  .acadex-app-shell {
+    min-height: 100vh;
+  }
+
+  .acadex-auth-screen {
+    min-height: 100vh;
+  }
+
+  .acadex-top-nav {
+    max-width: 1180px;
+  }
+
+  main {
+    max-width: 1180px;
+  }
+}
+
+@media (max-width: 359px) {
+  .acadex-auth-main {
+    padding-inline: 0.4rem;
+  }
+
+  .acadex-auth-main > div {
+    padding-inline: 0.75rem;
+  }
+
+  .acadex-app-shell main {
+    padding-inline: 0.5rem;
+  }
+
+  .acadex-mobile-nav {
+    inset-inline: 0.35rem;
+  }
+
+  .acadex-mobile-nav button {
+    min-height: 50px;
+  }
+}
+
+@media (max-height: 620px) and (orientation: landscape) {
+  .acadex-auth-screen {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .acadex-auth-main {
+    align-items: flex-start;
+    padding-block: 0.5rem;
+  }
+
+  .acadex-auth-main > div {
+    max-width: 520px;
+  }
+
+  .acadex-mobile-nav {
+    bottom: max(0.35rem, env(safe-area-inset-bottom));
+  }
+}
