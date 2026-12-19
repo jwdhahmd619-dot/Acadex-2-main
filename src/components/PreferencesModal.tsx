@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeftRight,
   BarChart3,
@@ -75,6 +76,7 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
 }) => {
   const [academyNameDraft, setAcademyNameDraft] = useState(settings.academy_name);
   const [expandedPref, setExpandedPref] = useState<'gov' | 'mode' | 'opts' | 'admin' | null>(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     setAcademyNameDraft(settings.academy_name);
@@ -92,13 +94,19 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
   if (!open) return null;
 
   return (
-    <div
+    <motion.div
       className="fixed inset-0 z-50 bg-[#020A1E]/75 backdrop-blur-sm flex items-center justify-center p-4"
       onClick={onClose}
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.24 }}
     >
-      <div
+      <motion.div
         className="acadex-soft-panel w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-3xl border p-5 sm:p-6 space-y-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
+        initial={reduceMotion ? false : { opacity: 0, y: 36, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 30, mass: 0.82 }}
       >
 
         {/* Account & Login Switcher Section */}
@@ -442,7 +450,7 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
             </div>
           </div>
         </section>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

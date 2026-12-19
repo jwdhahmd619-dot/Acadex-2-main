@@ -107,3 +107,94 @@ export function PageTransition({ children, activeKey }: { children: React.ReactN
     </motion.div>
   );
 }
+
+export function TiltCard({
+  children,
+  className,
+  intensity = 5,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  intensity?: number;
+}) {
+  const reduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (reduceMotion || window.matchMedia('(pointer: coarse)').matches) return;
+    const element = ref.current;
+    if (!element) return;
+    const handleMove = (event: PointerEvent) => {
+      const rect = element.getBoundingClientRect();
+      const px = (event.clientX - rect.left) / rect.width - 0.5;
+      const py = (event.clientY - rect.top) / rect.height - 0.5;
+      element.style.transform = `perspective(900px) rotateX(${py * -intensity}deg) rotateY(${px * intensity}deg) translateZ(0)`;
+      element.style.setProperty('--motion-x', `${event.clientX - rect.left}px`);
+      element.style.setProperty('--motion-y', `${event.clientY - rect.top}px`);
+    };
+    const reset = () => {
+      element.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0)';
+    };
+    element.addEventListener('pointermove', handleMove, { passive: true });
+    element.addEventListener('pointerleave', reset);
+    return () => {
+      element.removeEventListener('pointermove', handleMove);
+      element.removeEventListener('pointerleave', reset);
+    };
+  }, [intensity, reduceMotion]);
+
+  return (
+    <div ref={ref} className={`acadex-tilt-card ${className || ''}`}>
+      {children}
+    </div>
+  );
+}
+
+export function SkeletonBlock({
+  className,
+  rounded = 'rounded-2xl',
+}: {
+  className?: string;
+  rounded?: string;
+}) {
+  return <div aria-hidden="true" className={`acadex-skeleton ${rounded} ${className || ''}`} />;
+}
+
+export function SpringModal({
+  open,
+  children,
+  className,
+  onClose,
+}: {
+  open: boolean;
+  children: React.ReactNode;
+  className?: string;
+  onClose: () => void;
+}) {
+  const reduceMotion = useReducedMotion();
+  if (!open) return null;
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#020A1E]/72 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        className={className}
+        initial={reduceMotion ? false : { opacity: 0, y: 42, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 24, scale: 0.98 }}
+        transition={{ type: 'spring', stiffness: 380, damping: 32, mass: 0.8 }}
+      >
+        {children}
+      </motion.div>
+    </motion.div>
+  );
+}

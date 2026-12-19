@@ -19,6 +19,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
   const [rememberMe, setRememberMe] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
+  const [successCurtain, setSuccessCurtain] = useState(false);
 
   const [emailForReset, setEmailForReset] = useState('');
   const [resetInfoMsg, setResetInfoMsg] = useState('');
@@ -33,6 +34,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
   const reduceMotion = useReducedMotion();
   const missingMobileApi = Capacitor.isNativePlatform() &&
     !(import.meta.env.VITE_API_BASE_URL || '').trim();
+  const greeting =
+    new Date().getHours() < 12
+      ? 'صباحك أسعد، رحلتك تبدأ من هنا'
+      : new Date().getHours() < 18
+        ? 'مساؤك أجمل، أكمل رحلتك التعليمية'
+        : 'مساء الخير، جاهز لليلة مليئة بالتعلم';
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -62,7 +69,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
       if (!res.ok || !data.ok) {
         setErrorMsg(data.error || 'بيانات الدخول غير صحيحة.');
       } else {
-        onLoginSuccess(data.user, rememberMe);
+        setSuccessCurtain(true);
+        window.setTimeout(() => onLoginSuccess(data.user, rememberMe), reduceMotion ? 40 : 620);
       }
     } catch {
       setErrorMsg('تعذر الاتصال بالخادم.');
@@ -202,13 +210,29 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
           ref={cardRef}
           className="acadex-auth-card w-full max-w-md rounded-[22px] sm:rounded-3xl backdrop-blur-2xl bg-[#303245]/82 border border-violet-300/25 p-4 sm:p-9 shadow-[0_24px_60px_-14px_rgba(24,18,53,0.75)] space-y-4 sm:space-y-6"
           initial={reduceMotion ? false : { opacity: 0, y: 34, scale: 0.96, rotateX: 4 }}
-          animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+          animate={{
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            rotateX: 0,
+            x: errorMsg && !reduceMotion ? [0, -5, 5, -3, 3, 0] : 0,
+          }}
           transition={{ duration: 0.85, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="space-y-1.5 text-right">
             <h1 className="text-xl sm:text-3xl font-bold text-white tracking-tight font-arabic-alt">
               {authMode === 'login' ? 'تسجيل الدخول' : 'استعادة كلمة المرور'}
             </h1>
+            {authMode === 'login' && (
+              <motion.p
+                key={greeting}
+                initial={reduceMotion ? false : { opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-[10px] font-medium tracking-wide text-cyan-100/70"
+              >
+                {greeting}
+              </motion.p>
+            )}
             <p className="text-[11px] sm:text-sm text-blue-100/80 leading-relaxed">
               {authMode === 'login'
                 ? 'أهلاً بعودتك، سجّل الدخول لمتابعة رحلتك التعليمية'
@@ -435,6 +459,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
           )}
         </motion.div>
       </main>
+      <AnimatePresence>
+        {successCurtain && (
+          <motion.div
+            aria-hidden="true"
+            className="acadex-success-curtain"
+            initial={reduceMotion ? false : { scaleY: 0, opacity: 0 }}
+            animate={{ scaleY: 1, opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0.01 : 0.58, ease: [0.76, 0, 0.24, 1] }}
+          />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 };

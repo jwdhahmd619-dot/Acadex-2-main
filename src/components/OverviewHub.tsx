@@ -18,6 +18,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { Course, SmartRecommendation, StudentJourney } from '../types';
+import { TiltCard } from './MotionPrimitives';
 import { StudentJourneyCard } from './StudentJourneyCard';
 import codingLabImg from '../assets/images/programming_coding_lab_1797189375226.jpg';
 import loginBgImg from '../assets/images/programming_login_bg_1797189375602.jpg';
@@ -400,7 +401,7 @@ export const OverviewHub: React.FC<OverviewHubProps> = ({
               const isFav = savedCourses.includes(course.code);
               const thumb = COURSE_IMAGES[idx % COURSE_IMAGES.length];
               return (
-                <article
+                <TiltCard
                   key={course.code}
                   className="rounded-3xl bg-[#EEF5FF]/95 dark:bg-[#0A2363]/85 backdrop-blur-xl border border-blue-300/75 dark:border-blue-300/25 p-3 flex flex-col justify-between gap-3 shadow-sm hover:border-[#2B7FFF] dark:hover:border-blue-300/45 transition-all"
                 >
@@ -475,7 +476,7 @@ export const OverviewHub: React.FC<OverviewHubProps> = ({
                       )}
                     </div>
                   </div>
-                </article>
+                </TiltCard>
               );
             })}
           </div>

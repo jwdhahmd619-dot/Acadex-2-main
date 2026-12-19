@@ -31,7 +31,7 @@ import { ProfileHub } from './components/ProfileHub';
 import { SupportHub } from './components/SupportHub';
 import { CalendarHub } from './components/CalendarHub';
 import { InstallAppButton } from './components/InstallAppButton';
-import { CursorGlow, PageTransition, SmoothScrollProvider } from './components/MotionPrimitives';
+import { CursorGlow, PageTransition, SkeletonBlock, SmoothScrollProvider } from './components/MotionPrimitives';
 
 const SESSION_STORAGE_KEY = 'acadex_user_session_v1';
 
@@ -240,8 +240,19 @@ export default function App() {
 
   if (!appState) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#EEF2FF] dark:bg-[#1B2238] text-slate-700 dark:text-slate-200 text-sm p-4 text-center">
-        <span>{loadError || 'جاري تحميل بيانات الأكاديمية...'}</span>
+      <div className="min-h-screen bg-[#EEF2FF] dark:bg-[#1B2238] p-4 sm:p-8">
+        <div className="mx-auto max-w-5xl space-y-5">
+          <SkeletonBlock className="h-20 w-full" rounded="rounded-[24px]" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <SkeletonBlock className="h-40" />
+            <SkeletonBlock className="h-40" />
+            <SkeletonBlock className="h-40" />
+          </div>
+          <SkeletonBlock className="h-72 w-full" rounded="rounded-[28px]" />
+        </div>
+        <div className="mt-5 text-center text-sm text-slate-600 dark:text-slate-200">
+          {loadError || 'جاري تحميل بيانات الأكاديمية...'}
+        </div>
         {loadError && (
           <button
             type="button"
