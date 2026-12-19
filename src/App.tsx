@@ -31,6 +31,7 @@ import { ProfileHub } from './components/ProfileHub';
 import { SupportHub } from './components/SupportHub';
 import { CalendarHub } from './components/CalendarHub';
 import { InstallAppButton } from './components/InstallAppButton';
+import { CursorGlow, PageTransition, SmoothScrollProvider } from './components/MotionPrimitives';
 
 const SESSION_STORAGE_KEY = 'acadex_user_session_v1';
 
@@ -87,6 +88,7 @@ export default function App() {
   const [sidebarNotice, setSidebarNotice] = useState('');
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const [dockOpen, setDockOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const dockHideTimerRef = useRef<number | null>(null);
@@ -126,6 +128,8 @@ export default function App() {
     const handleScroll = () => {
       const y = window.scrollY || document.documentElement.scrollTop || 0;
       setIsScrolled(y > 36);
+      const height = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(height > 0 ? Math.min(100, (y / height) * 100) : 0);
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -218,14 +222,19 @@ export default function App() {
 
   if (!user) {
     return (
-      <AuthScreen
-        onLoginSuccess={(loggedInUser, rememberMe = true) => {
-          setLoadError(null);
-          updateSession(loggedInUser, rememberMe);
-          setSelectedStudentCode(loggedInUser.studentCode ?? 'STU-101');
-          setActiveTab('hub');
-        }}
-      />
+      <SmoothScrollProvider>
+        <CursorGlow />
+        <>
+          <AuthScreen
+            onLoginSuccess={(loggedInUser, rememberMe = true) => {
+              setLoadError(null);
+              updateSession(loggedInUser, rememberMe);
+              setSelectedStudentCode(loggedInUser.studentCode ?? 'STU-101');
+              setActiveTab('hub');
+            }}
+          />
+        </>
+      </SmoothScrollProvider>
     );
   }
 
@@ -242,7 +251,7 @@ export default function App() {
             إعادة المحاولة
           </button>
         )}
-      </div>
+        </div>
     );
   }
 
@@ -751,7 +760,10 @@ export default function App() {
     .filter((item): item is (typeof dockItems)[number] => item !== undefined);
 
   return (
-    <div className="acadex-app-shell relative isolate min-h-screen flex flex-col overflow-hidden">
+    <SmoothScrollProvider>
+      <CursorGlow />
+      <div className="acadex-app-shell relative isolate min-h-screen flex flex-col overflow-hidden">
+      <div aria-hidden="true" className="acadex-scroll-progress" style={{ transform: `scaleX(${scrollProgress / 100})` }} />
       <div aria-hidden="true" className="acadex-grid pointer-events-none absolute inset-0 -z-10" />
       <div aria-hidden="true" className="acadex-orb pointer-events-none absolute -right-24 top-24 -z-10 h-72 w-72 rounded-full bg-violet-300/25 blur-3xl dark:bg-violet-500/15" />
       <div aria-hidden="true" className="acadex-orb acadex-orb-delayed pointer-events-none absolute -left-24 bottom-32 -z-10 h-80 w-80 rounded-full bg-cyan-300/20 blur-3xl dark:bg-cyan-500/10" />
@@ -839,7 +851,7 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-6 lg:px-8 py-3 sm:py-6">
-        <div key={activeTab} className="acadex-page-enter">
+        <PageTransition activeKey={activeTab}>
         {activeTab === 'hub' && (
           <OverviewHub
             isAdmin={isAdmin}
@@ -972,7 +984,7 @@ export default function App() {
             onDelete={handleDeleteCalendarEvent}
           />
         )}
-        </div>
+        </PageTransition>
       </main>
 
       {/* Auto-Hidden Floating Navigation Dock */}
@@ -1138,6 +1150,7 @@ export default function App() {
         onNavigate={setActiveTab}
         onAskAssistant={handleAskFromPalette}
       />
-    </div>
+      </div>
+    </SmoothScrollProvider>
   );
 }

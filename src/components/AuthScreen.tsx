@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { apiUrl, mobileApiConfigurationError } from '../api';
@@ -28,8 +29,23 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
 
   const [bgFailed, setBgFailed] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
   const missingMobileApi = Capacitor.isNativePlatform() &&
     !(import.meta.env.VITE_API_BASE_URL || '').trim();
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const card = cardRef.current;
+    if (!card) return;
+    const handleMove = (event: PointerEvent) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
+      card.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
+    };
+    card.addEventListener('pointermove', handleMove, { passive: true });
+    return () => card.removeEventListener('pointermove', handleMove);
+  }, [reduceMotion]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,7 +129,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
   };
 
   return (
-    <div className="acadex-auth-screen relative min-h-[100dvh] w-full overflow-x-hidden flex flex-col justify-between bg-[#171B2D] text-white">
+    <motion.div
+      className="acadex-auth-screen relative min-h-[100dvh] w-full overflow-x-hidden flex flex-col justify-between bg-[#171B2D] text-white"
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.6 }}
+    >
       {/* Full-Bleed Programming Workstation Background */}
       {!bgFailed ? (
         <img
@@ -126,7 +147,29 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
       ) : (
         <div className="absolute inset-0 bg-gradient-to-br from-[#171B2D] via-[#352B57] to-[#174B55]" />
       )}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,237,0.38),rgba(37,47,78,0.78))]" />
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(124,58,237,0.38),rgba(37,47,78,0.78))]"
+        animate={reduceMotion ? undefined : { scale: [1, 1.035, 1], x: [0, 8, 0] }}
+        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <div aria-hidden="true" className="acadex-auth-grain absolute inset-0" />
+      <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+        {[...Array(10)].map((_, index) => (
+          <motion.span
+            key={index}
+            className="acadex-light-particle"
+            style={{ left: `${8 + ((index * 19) % 86)}%`, top: `${12 + ((index * 31) % 76)}%` }}
+            animate={reduceMotion ? undefined : {
+              y: [0, index % 2 ? -24 : 18, 0],
+              x: [0, index % 3 ? 14 : -12, 0],
+              opacity: [0.25, 0.85, 0.25],
+              scale: [0.8, 1.25, 0.8],
+            }}
+            transition={{ duration: 5 + (index % 5), repeat: Infinity, delay: index * 0.22 }}
+          />
+        ))}
+      </div>
 
       {/* Top Header with Official Acadex Logo */}
       <header className="relative z-10 w-full max-w-6xl mx-auto px-3 sm:px-8 pt-3 sm:pt-6 pb-2 flex items-center justify-between">
@@ -155,7 +198,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
 
       {/* Main Centered Frosted-Glass Login Card */}
       <main className="acadex-auth-main relative z-10 flex-1 w-full max-w-6xl mx-auto px-2.5 sm:px-8 py-2 sm:py-6 flex items-center justify-center">
-        <div className="w-full max-w-md rounded-[22px] sm:rounded-3xl backdrop-blur-2xl bg-[#303245]/82 border border-violet-300/25 p-4 sm:p-9 shadow-[0_24px_60px_-14px_rgba(24,18,53,0.75)] space-y-4 sm:space-y-6">
+        <motion.div
+          ref={cardRef}
+          className="acadex-auth-card w-full max-w-md rounded-[22px] sm:rounded-3xl backdrop-blur-2xl bg-[#303245]/82 border border-violet-300/25 p-4 sm:p-9 shadow-[0_24px_60px_-14px_rgba(24,18,53,0.75)] space-y-4 sm:space-y-6"
+          initial={reduceMotion ? false : { opacity: 0, y: 34, scale: 0.96, rotateX: 4 }}
+          animate={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+          transition={{ duration: 0.85, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="space-y-1.5 text-right">
             <h1 className="text-xl sm:text-3xl font-bold text-white tracking-tight font-arabic-alt">
               {authMode === 'login' ? 'تسجيل الدخول' : 'استعادة كلمة المرور'}
@@ -207,6 +256,23 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
                     className="w-full min-h-[46px] pr-4 pl-11 py-2.5 rounded-full bg-white/10 border border-blue-300/30 text-sm text-white placeholder:text-blue-200/65 focus:outline-none focus:border-[#60A5FA] transition-colors"
                   />
                 </div>
+                {password.length > 0 && (
+                  <div aria-label="قوة كلمة المرور" className="px-1">
+                    <div className="h-1 overflow-hidden rounded-full bg-white/10">
+                      <motion.div
+                        className={`h-full rounded-full ${
+                          password.length < 6
+                            ? 'bg-rose-400'
+                            : password.length < 10
+                              ? 'bg-amber-300'
+                              : 'bg-emerald-400'
+                        }`}
+                        animate={{ width: `${Math.min(100, password.length * 10)}%` }}
+                        transition={{ type: 'spring', stiffness: 180, damping: 24 }}
+                      />
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-blue-100/90 px-1">
                   <label className="flex items-center gap-2 cursor-pointer">
@@ -248,7 +314,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
                   disabled={loading || missingMobileApi}
                   className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#0891B2] hover:brightness-110 disabled:opacity-50 text-white text-sm font-bold shadow-lg shadow-violet-950/40 transition-all duration-150 cursor-pointer"
                 >
-                  {loading ? 'جاري التحقق...' : 'تسجيل الدخول'}
+                  {loading ? (
+                    <span className="inline-flex items-center justify-center gap-2">
+                      <motion.span
+                        aria-hidden="true"
+                        className="h-4 w-4 rounded-full border-2 border-white/35 border-t-white"
+                        animate={reduceMotion ? undefined : { rotate: 360 }}
+                        transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
+                      />
+                      جاري التحقق
+                    </span>
+                  ) : 'تسجيل الدخول'}
                 </button>
               </form>
 
@@ -357,8 +433,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
               </button>
             </div>
           )}
-        </div>
+        </motion.div>
       </main>
-    </div>
+    </motion.div>
   );
 };
