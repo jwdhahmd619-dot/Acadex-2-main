@@ -198,3 +198,78 @@ export function SpringModal({
     </motion.div>
   );
 }
+
+export function MagneticButton({
+  children,
+  className,
+  onClick,
+  strength = 10,
+  type = 'button',
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  strength?: number;
+}) {
+  const reduceMotion = useReducedMotion();
+  const ref = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (reduceMotion || window.matchMedia('(pointer: coarse)').matches) return;
+    const element = ref.current;
+    if (!element) return;
+    const move = (event: PointerEvent) => {
+      const rect = element.getBoundingClientRect();
+      const x = event.clientX - (rect.left + rect.width / 2);
+      const y = event.clientY - (rect.top + rect.height / 2);
+      element.style.transform = `translate3d(${x / strength}px, ${y / strength}px, 0)`;
+    };
+    const reset = () => {
+      element.style.transform = 'translate3d(0, 0, 0)';
+    };
+    element.addEventListener('pointermove', move);
+    element.addEventListener('pointerleave', reset);
+    return () => {
+      element.removeEventListener('pointermove', move);
+      element.removeEventListener('pointerleave', reset);
+    };
+  }, [reduceMotion, strength]);
+
+  return (
+    <button
+      ref={ref}
+      type={type}
+      onClick={onClick}
+      className={`acadex-magnetic-button ${className || ''}`}
+      {...props}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function Marquee({
+  items,
+  reverse = false,
+  speed = 28,
+}: {
+  items: string[];
+  reverse?: boolean;
+  speed?: number;
+}) {
+  const repeated = [...items, ...items];
+  return (
+    <div className="acadex-marquee" dir="ltr">
+      <motion.div
+        className="acadex-marquee-track"
+        animate={{ x: reverse ? ['-50%', '0%'] : ['0%', '-50%'] }}
+        transition={{ duration: speed, repeat: Infinity, ease: 'linear' }}
+      >
+        {repeated.map((item, index) => (
+          <span key={`${item}-${index}`} className="acadex-marquee-item">
+            {item}
+            <span aria-hidden="true" className="acadex-marquee-dot" />
+          </span>
+        ))}
+      </motion.div>
+    </div>
+  );
+}

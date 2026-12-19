@@ -5,6 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { apiUrl, mobileApiConfigurationError } from '../api';
 import type { UserSession } from '../types';
 import { InstallAppButton } from './InstallAppButton';
+import { MagneticButton } from './MotionPrimitives';
 import loginBgImg from '../assets/images/programming_login_bg_1797189375602.jpg';
 
 interface AuthScreenProps {
@@ -149,6 +150,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
           src={loginBgImg}
           alt="بيئة برمجة وتطوير برمجيات"
           referrerPolicy="no-referrer"
+          fetchPriority="high"
           onError={() => setBgFailed(true)}
           className="absolute inset-0 w-full h-full object-cover"
         />
@@ -333,7 +335,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
                   </div>
                 )}
 
-                <button
+                <MagneticButton
                   type="submit"
                   disabled={loading || missingMobileApi}
                   className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#0891B2] hover:brightness-110 disabled:opacity-50 text-white text-sm font-bold shadow-lg shadow-violet-950/40 transition-all duration-150 cursor-pointer"
@@ -349,7 +351,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLoginSuccess }) => {
                       جاري التحقق
                     </span>
                   ) : 'تسجيل الدخول'}
-                </button>
+                </MagneticButton>
               </form>
 
               <div className="pt-3 border-t border-blue-300/15 space-y-2.5">

@@ -1,0 +1,27 @@
+:root {
+  --acadex-bg: #11142a;
+  --acadex-bg-elevated: rgba(38, 42, 68, 0.82);
+  --acadex-violet: #8b5cf6;
+  --acadex-violet-strong: #7c3aed;
+  --acadex-cyan: #22d3ee;
+  --acadex-blue: #2b82ff;
+  --acadex-rose: #fb7185;
+  --acadex-success: #34d399;
+  --acadex-text: #f7f5ff;
+  --acadex-muted: #c7c2dc;
+  --acadex-glass: rgba(42, 43, 70, 0.72);
+  --acadex-glass-light: rgba(255, 255, 255, 0.08);
+  --acadex-border: rgba(255, 255, 255, 0.11);
+  --acadex-shadow: 0 24px 70px -30px rgba(7, 8, 32, 0.78);
+  --acadex-radius-sm: 12px;
+  --acadex-radius-md: 20px;
+  --acadex-radius-lg: 30px;
+  --acadex-space-1: 0.25rem;
+  --acadex-space-2: 0.5rem;
+  --acadex-space-3: 0.75rem;
+  --acadex-space-4: 1rem;
+  --acadex-space-5: 1.25rem;
+  --acadex-space-6: 1.5rem;
+  --acadex-ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --acadex-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

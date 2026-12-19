@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowLeft,
   BookOpen,
@@ -18,7 +19,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { Course, SmartRecommendation, StudentJourney } from '../types';
-import { TiltCard } from './MotionPrimitives';
+import { Marquee, TiltCard } from './MotionPrimitives';
 import { StudentJourneyCard } from './StudentJourneyCard';
 import codingLabImg from '../assets/images/programming_coding_lab_1797189375226.jpg';
 import loginBgImg from '../assets/images/programming_login_bg_1797189375602.jpg';
@@ -90,6 +91,13 @@ export const OverviewHub: React.FC<OverviewHubProps> = ({
   const [levelFilter, setLevelFilter] = useState<string>('ALL');
   const [activeCategory, setActiveCategory] = useState<string>('ALL');
   const [heroSlide, setHeroSlide] = useState<number>(0);
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start end', 'end start'],
+  });
+  const heroY = useTransform(scrollYProgress, [0, 1], [28, -28]);
+  const heroScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.97, 1, 1.035]);
 
   const slides: Array<{
     title: string;
@@ -143,6 +151,16 @@ export const OverviewHub: React.FC<OverviewHubProps> = ({
 
   return (
     <div className="space-y-6">
+      <Marquee
+        items={[
+          'تعلّم بلا حدود',
+          'مسارات تدريبية ذكية',
+          'أكاديمية المنارة',
+          'مشاريع وتقارير فورية',
+          'رحلتك تبدأ هنا',
+        ]}
+        speed={34}
+      />
       {journey && <StudentJourneyCard journey={journey} />}
       {recommendations.length > 0 && (
         <section className="space-y-3">
@@ -185,7 +203,7 @@ export const OverviewHub: React.FC<OverviewHubProps> = ({
               </button>
             ))}
           </div>
-        </section>
+      </section>
       )}
       {/* 1. Pill Search Bar + Filter Toggle Button */}
       <div className="space-y-2.5">
@@ -235,7 +253,7 @@ export const OverviewHub: React.FC<OverviewHubProps> = ({
       </div>
 
       {/* 2. Featured Hero Banner Card (FitRise Cobalt Hero Aesthetic) */}
-      <section className="space-y-3">
+      <motion.section ref={heroRef} className="space-y-3" style={{ y: heroY, scale: heroScale }}>
         <div className="acadex-shimmer group relative rounded-3xl overflow-hidden bg-gradient-to-l from-[#242B46] via-[#4C3F78] to-[#176873] border border-violet-300/25 shadow-[0_20px_50px_-14px_rgba(46,16,101,0.45)]">
           <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_22%_20%,rgba(196,181,253,0.22),transparent_28%),radial-gradient(circle_at_80%_70%,rgba(34,211,238,0.15),transparent_30%)]" />
           <div aria-hidden="true" className="absolute left-5 top-5 z-10 flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-semibold text-violet-100 backdrop-blur-md">
@@ -314,7 +332,7 @@ export const OverviewHub: React.FC<OverviewHubProps> = ({
             />
           ))}
         </div>
-      </section>
+      </motion.section>
 
       {/* 3. Horizontal Category Icon Tiles (Active Glowing Cobalt Gradient Tile) */}
       <section className="flex items-start justify-between sm:justify-start gap-3 sm:gap-5 overflow-x-auto pb-1">
@@ -415,6 +433,7 @@ export const OverviewHub: React.FC<OverviewHubProps> = ({
                         src={thumb}
                         alt={course.title}
                         referrerPolicy="no-referrer"
+                        loading="lazy"
                         className="w-full h-full object-cover"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#031233]/85 via-transparent to-transparent" />

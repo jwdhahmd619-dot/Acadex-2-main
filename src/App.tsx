@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   CalendarDays,
@@ -17,21 +17,26 @@ import {
 import type { AppStatePayload, MenuLabels, UserSession } from './types';
 import { apiUrl, mobileApiConfigurationError } from './api';
 import { AuthScreen } from './components/AuthScreen';
-import { OverviewHub } from './components/OverviewHub';
 import type { AppTabId } from './components/OverviewHub';
-import { ChatTab } from './components/ChatTab';
-import { CoursesTab } from './components/CoursesTab';
-import { PlanTab } from './components/PlanTab';
-import { StudyHubTab } from './components/StudyHubTab';
-import { PreferencesModal } from './components/PreferencesModal';
-import { ApprovalsTab, SettingsTab, StudentsTab } from './components/AdminTabs';
-import { StudentEnergyTab } from './components/StudentEnergyTab';
-import { GlobalCommandPalette } from './components/GlobalCommandPalette';
-import { ProfileHub } from './components/ProfileHub';
-import { SupportHub } from './components/SupportHub';
-import { CalendarHub } from './components/CalendarHub';
 import { InstallAppButton } from './components/InstallAppButton';
 import { CursorGlow, PageTransition, SkeletonBlock, SmoothScrollProvider } from './components/MotionPrimitives';
+import { LivingBackground } from './components/LivingBackground';
+import { MiniAIAssistant } from './components/MiniAIAssistant';
+
+const ChatTab = lazy(() => import('./components/ChatTab').then((module) => ({ default: module.ChatTab })));
+const OverviewHub = lazy(() => import('./components/OverviewHub').then((module) => ({ default: module.OverviewHub })));
+const CoursesTab = lazy(() => import('./components/CoursesTab').then((module) => ({ default: module.CoursesTab })));
+const PlanTab = lazy(() => import('./components/PlanTab').then((module) => ({ default: module.PlanTab })));
+const StudyHubTab = lazy(() => import('./components/StudyHubTab').then((module) => ({ default: module.StudyHubTab })));
+const PreferencesModal = lazy(() => import('./components/PreferencesModal').then((module) => ({ default: module.PreferencesModal })));
+const ApprovalsTab = lazy(() => import('./components/AdminTabs').then((module) => ({ default: module.ApprovalsTab })));
+const SettingsTab = lazy(() => import('./components/AdminTabs').then((module) => ({ default: module.SettingsTab })));
+const StudentsTab = lazy(() => import('./components/AdminTabs').then((module) => ({ default: module.StudentsTab })));
+const StudentEnergyTab = lazy(() => import('./components/StudentEnergyTab').then((module) => ({ default: module.StudentEnergyTab })));
+const GlobalCommandPalette = lazy(() => import('./components/GlobalCommandPalette').then((module) => ({ default: module.GlobalCommandPalette })));
+const ProfileHub = lazy(() => import('./components/ProfileHub').then((module) => ({ default: module.ProfileHub })));
+const SupportHub = lazy(() => import('./components/SupportHub').then((module) => ({ default: module.SupportHub })));
+const CalendarHub = lazy(() => import('./components/CalendarHub').then((module) => ({ default: module.CalendarHub })));
 
 const SESSION_STORAGE_KEY = 'acadex_user_session_v1';
 
@@ -225,6 +230,7 @@ export default function App() {
       <SmoothScrollProvider>
         <CursorGlow />
         <>
+          <LivingBackground subtle />
           <AuthScreen
             onLoginSuccess={(loggedInUser, rememberMe = true) => {
               setLoadError(null);
@@ -774,6 +780,7 @@ export default function App() {
     <SmoothScrollProvider>
       <CursorGlow />
       <div className="acadex-app-shell relative isolate min-h-screen flex flex-col overflow-hidden">
+      <LivingBackground />
       <div aria-hidden="true" className="acadex-scroll-progress" style={{ transform: `scaleX(${scrollProgress / 100})` }} />
       <div aria-hidden="true" className="acadex-grid pointer-events-none absolute inset-0 -z-10" />
       <div aria-hidden="true" className="acadex-orb pointer-events-none absolute -right-24 top-24 -z-10 h-72 w-72 rounded-full bg-violet-300/25 blur-3xl dark:bg-violet-500/15" />
@@ -781,7 +788,9 @@ export default function App() {
       {/* Floating Glassmorphism Top Navigation Bar */}
       <header
         className={`acadex-top-nav sticky top-2 z-30 mx-auto mt-2 w-[calc(100%-1rem)] max-w-5xl px-2.5 py-2 sm:top-3 sm:mt-3 sm:w-[calc(100%-1.5rem)] sm:px-4 rounded-[22px] border border-white/20 bg-[#242B46]/78 backdrop-blur-2xl saturate-150 shadow-[0_18px_45px_-18px_rgba(76,29,149,0.48),inset_0_1px_0_rgba(255,255,255,0.18)] flex flex-wrap items-center justify-between gap-x-2 gap-y-2 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isScrolled ? '-translate-y-20 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+          isScrolled
+            ? 'top-2 max-w-4xl rounded-full border-cyan-300/20 bg-[#242B46]/88 px-3 shadow-[0_18px_55px_-20px_rgba(34,211,238,0.42)]'
+            : 'translate-y-0 opacity-100'
         }`}
       >
         <button
@@ -863,6 +872,16 @@ export default function App() {
       {/* Main Content Container */}
       <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-2.5 sm:px-6 lg:px-8 py-3 sm:py-6">
         <PageTransition activeKey={activeTab}>
+        <Suspense fallback={
+          <div className="space-y-4" aria-label="جاري تحميل الصفحة">
+            <SkeletonBlock className="h-20 w-full" rounded="rounded-[24px]" />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <SkeletonBlock className="h-36" />
+              <SkeletonBlock className="h-36" />
+              <SkeletonBlock className="h-36" />
+            </div>
+          </div>
+        }>
         {activeTab === 'hub' && (
           <OverviewHub
             isAdmin={isAdmin}
@@ -995,6 +1014,7 @@ export default function App() {
             onDelete={handleDeleteCalendarEvent}
           />
         )}
+        </Suspense>
         </PageTransition>
       </main>
 
@@ -1117,7 +1137,18 @@ export default function App() {
         </div>
       </nav>
 
+      <MiniAIAssistant
+        activeTab={activeTab}
+        sending={sendingChat}
+        onOpenChat={() => setActiveTab('chat')}
+        onAskPrompt={(prompt) => {
+          setActiveTab('chat');
+          window.setTimeout(() => void handleSendMessage(prompt), 180);
+        }}
+      />
+
       {/* Hidden Preferences & Support Modal triggered by the Settings button */}
+      <Suspense fallback={null}>
       <PreferencesModal
         open={preferencesOpen}
         onClose={() => setPreferencesOpen(false)}
@@ -1152,7 +1183,9 @@ export default function App() {
         onResetDb={handleResetDb}
         sidebarNotice={sidebarNotice}
       />
+      </Suspense>
 
+      <Suspense fallback={null}>
       <GlobalCommandPalette
         open={commandPaletteOpen}
         courses={courses}
@@ -1161,6 +1194,7 @@ export default function App() {
         onNavigate={setActiveTab}
         onAskAssistant={handleAskFromPalette}
       />
+      </Suspense>
       </div>
     </SmoothScrollProvider>
   );
